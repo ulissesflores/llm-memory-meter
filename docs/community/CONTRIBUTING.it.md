@@ -32,7 +32,7 @@ interrogate -vv -f 100 medidor.py run_all.py make_provenance.py
 
 1. **Ogni numero pubblicato è verificato da un test.** Se un numero cambia, cambia il test e spiega il motivo nella pull request.
 2. **Non modificare mai un file congelato.** Congelati: `configs/*.json`, `data/*.json`, `output/`. Pubblica ogni correzione in un'errata corrige datata o in una nuova versione, senza modificare l'originale.
-3. **Controlla il sigillo prima e dopo la tua modifica** con `python make_provenance.py --verify`. I file elencati come congelati sono sotto il sigillo; `.github/` e i file della comunità ne restano fuori; se un file sigillato deve cambiare, dillo nella pull request, perché richiede un nuovo sigillo e una nuova versione.
+3. **Controlla il sigillo prima e dopo la tua modifica** con `python make_provenance.py --verify`. File sotto il sigillo: 9, registrati in `output/provenance.json`. Sotto il sigillo: `configs/*.json`, `data/*.json`. Congelati solo da questa regola, quindi una modifica lì non farebbe fallire il controllo: `output/` (file sigillati: 1 su 3); `.github/` e i file della comunità ne restano fuori; se un file sigillato deve cambiare, dillo nella pull request, perché richiede un nuovo sigillo e una nuova versione.
 4. **Nessun dato privato.** Nessun percorso personale, token o indirizzo e-mail privato; l'unica eccezione sono i metadati pubblici dell'autore.
 5. **Le decisioni vanno in un ADR** (`docs/adr/`), numerato e datato, mai riscritto.
 
