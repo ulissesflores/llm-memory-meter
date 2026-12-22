@@ -9,7 +9,7 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - `medidor.py`: the full-attention layers of Gemma 4 use `num_global_key_value_heads` (2), not `num_key_value_heads` (8). Gemma 4 26B A4B at 256K: 8.2x -> 31.8x (cache 10.10 -> 2.60 GiB); Qwen3.8-27B unchanged. See `ERRATA.md`.
-- `data/published-numbers.json`, `output/`: regenerated and re-sealed (`chain_hash` `e052b619…` -> `a0a22afa…`).
+- `data/published-numbers.json`, `output/`: regenerated and re-sealed (`chain_hash` `e052b619…` -> `c575ac79…`).
 
 ## [1.0.0] — 2026-08-15
 
