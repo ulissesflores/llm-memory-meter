@@ -177,7 +177,7 @@ def architecture(config: dict) -> dict:
         "hidden": text["hidden_size"],
         "n_heads": text.get("num_attention_heads"),
         "n_kv": n_kv,
-        # Gemma 4 gives its full-attention layers fewer key/value heads than its sliding-window ones.
+        # Gemma 4 gives its full-attention layers fewer key/value heads than its sliding ones.
         "n_kv_global": text.get("num_global_key_value_heads") or n_kv,
         "head_dim": head_dim,
         "global_head_dim": text.get("global_head_dim"),
