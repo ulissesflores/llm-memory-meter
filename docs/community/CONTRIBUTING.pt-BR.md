@@ -30,7 +30,7 @@ interrogate -vv -f 100 medidor.py run_all.py make_provenance.py
 
 ## Regras
 
-1. **Todo número publicado é verificado por um teste.** Se um número mudar, mude o teste e explique o motivo no pull request.
+1. **Todo número publicado é verificado por um teste.** Se um número mudar, mude o teste e explique o motivo no pull request. Funcionalidade nova (um script, uma verificação, uma configuração) vem com um teste em `tests/`, adicionado no mesmo pull request; o CI roda a suíte em todo pull request.
 2. **Nunca edite um arquivo congelado.** Congelados: `configs/*.json`, `data/*.json`, `output/`. Publique qualquer correção em uma errata datada ou em uma nova versão, sem alterar o original.
 3. **Confira o selo antes e depois da sua mudança** com `python make_provenance.py --verify`. Arquivos sob o selo: 9, registrados em `output/provenance.json`. Sob o selo: `configs/*.json`, `data/*.json`. Congelados só por esta regra, então uma alteração ali não faria a verificação falhar: `output/` (arquivos selados: 1 de 3); `.github/` e os arquivos da comunidade ficam fora dele; se um arquivo selado precisar mudar, diga isso no pull request, pois isso exige um selo novo e uma versão nova.
 4. **Nenhum dado privado.** Nenhum caminho pessoal, token ou e-mail privado; a exceção são só os metadados públicos do autor.
