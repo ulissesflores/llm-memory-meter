@@ -27,7 +27,7 @@ interrogate -vv -f 100 medidor.py run_all.py make_provenance.py
 
 1. **Every published number is asserted by a test.** If a number changes, change the test and say why in the pull request.
 2. **Never edit a frozen file.** Frozen: `configs/*.json`, `data/*.json`, `output/`. A correction goes in a dated erratum or a new version, never in place.
-3. **Check the seal before and after your change** with `python make_provenance.py --verify`. The files listed as frozen are under the seal; `.github/` and the community files are outside it; if a sealed file must change, say so in the pull request, because it needs a new seal and a new version.
+3. **Check the seal before and after your change** with `python make_provenance.py --verify`. Files under the seal: 9, recorded in `output/provenance.json`. Under the seal: `configs/*.json`, `data/*.json`. Frozen by this rule only, so a change there would not make the check fail: `output/` (files sealed: 1 of 3); `.github/` and the community files are outside it; if a sealed file must change, say so in the pull request, because it needs a new seal and a new version.
 4. **No private data.** No personal paths, tokens or private e-mail addresses; the author's public metadata is the only exception.
 5. **Decisions go in an ADR** (`docs/adr/`), numbered and dated, never rewritten.
 
