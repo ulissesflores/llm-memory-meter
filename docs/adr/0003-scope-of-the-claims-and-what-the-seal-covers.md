@@ -51,6 +51,8 @@ said more strongly than the evidence allows, and one real defect in a sealed fil
 
 ## Consequences
 
+- The text of this ADR below, and Context above, describe the state before the correction (historical). Update 2026-12-22: the correction was made on a branch after 1.0.0 (ERRATA.md); the seal changed with it
+  (`e052b619…` -> new `chain_hash` in `output/hash-chain.md`). The 1.0.0 deposit on Zenodo stays as published.
 - The README leads with the result that holds (Qwen3.8-27B, cache 19.8x, footprint 10.5x) and states the open defect.
 - Anyone citing the Gemma 8.2x should cite it as a v1.0.0 output that the repository itself marks as under review.
 - A reader can re-derive the corrected Gemma range from `configs/gemma-4-26B-A4B-it.config.json` in a few lines; the

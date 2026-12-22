@@ -192,11 +192,26 @@ def test_headline_error_is_about_20x(qwen: dict) -> None:
 
 @pytest.mark.parametrize("context", ["1024", "8192", "32768", "131072", "262144"])
 def test_gemma_viral_formula_error(gemma: dict, context: str) -> None:
-    """The infographic's own model is overestimated 2.4x to 8.2x."""
+    """The infographic's own model is overestimated 3.0x to 31.8x."""
     published = GEMMA["viral_formula_overestimate_x"]
     assert gemma["cache"][int(context)]["overestimate_x"] == pytest.approx(
         published[context], abs=published["tolerance"]
     )
+
+
+def test_gemma_global_layers_use_the_global_kv_heads_of_the_config() -> None:
+    """The five full-attention layers are charged for ``num_global_key_value_heads``, not for 8.
+
+    Derived by hand from the frozen config: one stored tensor (``attention_k_eq_v``), a 2-byte
+    cache, 25 sliding layers of 8 heads x 256 over a 1024-token window, 5 global layers of 2
+    heads x 512 over the whole context.
+    """
+    text = load("gemma-4-26B-A4B-it.config.json")["text_config"]
+    context = 262_144
+    sliding = 25 * 1024 * text["num_key_value_heads"] * text["head_dim"] * 2
+    global_ = 5 * context * text["num_global_key_value_heads"] * text["global_head_dim"] * 2
+    arch = medidor.architecture(load("gemma-4-26B-A4B-it.config.json"))
+    assert medidor.real_cache_bytes(arch, context, 1, 2) == sliding + global_
 
 
 # ------------------------------------------------------------------------------- scenarios

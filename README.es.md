@@ -26,9 +26,10 @@
 > mismos pesos Q4_K_M (15,82 GiB), la huella completa se sobreestima **10,5x**. La fórmula no es incorrecta, está
 > *desactualizada*: describe la Atención multicabeza, que casi ningún modelo lanzado en 2026 usa ya de principio a fin.
 >
-> **Defecto abierto.** La cifra de Gemma 4 26B A4B en la versión 1.0.0 (8,2x) no se desprende del config del propio
-> modelo; cualquier lectura del config da al menos 15,9x. Figura como en revisión en [`docs/findings.md`](docs/findings.md),
-> sección 3, y ninguna de las imágenes de aquí la muestra.
+> **Corregido aquí; la 1.0.0 publicada lleva el error.** La versión 1.0.0 imprimió 8,2x para Gemma 4 26B A4B porque cobraba las
+> cinco capas globales del modelo por ocho cabezas de clave/valor, mientras su config declara dos (`num_global_key_value_heads`).
+> En 256K el programa corregido imprime 31,8x (un tensor guardado en cada capa, como lee `attention_k_eq_v`); con dos tensores
+> guardados serían 15,9x. Véase [`ERRATA.md`](ERRATA.md). Las imágenes de aquí no muestran la cifra de Gemma.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-es-dark.svg">
@@ -38,7 +39,7 @@
 Este es el programa complementario del artículo
 **[Cómo saber si un modelo de IA funciona en tu computadora — y por qué](https://ulissesflores.com/es/artigos/memoria-llm-local)**.
 Los números que el artículo deriva de los configs congelados los calcula el código de este repositorio y los verifica su
-conjunto de pruebas; uno de ellos (Gemma 4) está en revisión, como se dijo arriba.
+conjunto de pruebas; uno de ellos (Gemma 4) estaba mal en la 1.0.0 y se corrige aquí, como se dijo arriba.
 
 > Artículo original en portugués: [Como saber se um modelo de IA roda no seu computador — e por quê](https://ulissesflores.com/artigos/memoria-llm-local) ·
 > también en [English](https://ulissesflores.com/en/artigos/memoria-llm-local) ·
@@ -155,10 +156,10 @@ crecen, cinco veces más estrecha: el factor asintótico es 20. El mecanismo est
 la lectura modelo por modelo, con el defecto de Gemma 4, en [`docs/findings.md`](docs/findings.md).
 
 > [!WARNING]
-> **Gemma 4 26B A4B, versión 1.0.0.** El programa contabiliza ocho cabezas de clave/valor por cada una de sus cinco capas globales; el config
-> declara dos (`num_global_key_value_heads`). En 256K la salida de la 1.0.0 es 10,10 GiB (8,2x). Según el config: 2,60 GiB
-> (31,8x) si se guarda un tensor en cada capa, 5,20 GiB (15,9x) si se guardan dos. Los archivos sellados no se cambian
-> ([ADR 0003](docs/adr/0003-scope-of-the-claims-and-what-the-seal-covers.md)); una versión corregida es el siguiente paso.
+> **Gemma 4 26B A4B.** La versión 1.0.0 cobraba las cinco capas globales por ocho cabezas de clave/valor; el config declara dos
+> (`num_global_key_value_heads`). En 256K la salida de la 1.0.0 fue 10,10 GiB (8,2x); el programa corregido imprime 2,60 GiB
+> (31,8x), un tensor guardado en cada capa; 5,20 GiB (15,9x) si son dos. Qué lectura implementa un motor no está en el
+> config. La 1.0.0 publicada contiene el error; la corrección fechada es [`ERRATA.md`](ERRATA.md).
 
 ## Qué se afirma y qué no
 
@@ -171,7 +172,7 @@ congelados.
 activaciones, relleno y búferes, y cómo guarda `K=V` compartido o un estado recurrente no está en el config. Los "2 a 3 GB
 de sobrecarga" del artículo son un rango reportado, no una cifra que este programa derive. El número de parámetros de
 Qwen (27.781.427.952) y los 4,89 bits por peso de Q4_K_M son entradas registradas aquí, no derivadas de los configs
-congelados. Las cifras de Gemma 4 de la 1.0.0 están en revisión.
+congelados. Las cifras de Gemma 4 de la 1.0.0 estaban mal; véase [`ERRATA.md`](ERRATA.md).
 
 **Congelado.** Los dos archivos de `configs/` son copias de los configs de origen tal como el autor los obtuvo. Sus resúmenes SHA-256
 están sellados; la fecha de obtención (2026-08-14) es el registro del autor, porque no se guardó ningún identificador de
