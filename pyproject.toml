@@ -5,7 +5,7 @@ description = "Measure the real memory footprint of a local LLM from its officia
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
-authors = [{ name = "Carlos Ulisses Flores", email = "c.ulisses@gmail.com" }]
+authors = [{ name = "Carlos Ulisses Flores" }]
 keywords = [
     "llm",
     "kv-cache",
@@ -47,7 +47,7 @@ convention = "numpy"
 "tests/*" = ["D100", "D103"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "assets/brand"]
 addopts = "-q -m 'not network'"
 markers = [
     "network: test that reaches the Hugging Face Hub; excluded by default",

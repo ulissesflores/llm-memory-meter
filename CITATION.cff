@@ -9,13 +9,12 @@ abstract: >-
   zero-dependency program reads a model's official config.json and reports both figures
   side by side, applying Grouped-Query Attention, sliding-window saturation, constant-size
   linear/recurrent state, shared K=V, and real quantization bit-widths. Measured on
-  Qwen3.8-27B (19.8x overestimate at 256K context) and Gemma 4 26B A4B (8.2x). Every
-  number the article publishes is asserted by the test suite against frozen upstream
-  configs and sealed in a SHA-256 provenance chain.
+  Qwen3.8-27B (19.8x overestimate of the KV cache at 256K context). The Gemma 4 26B A4B
+  figure of version 1.0.0 is under review (see docs/findings.md). The program's numbers are
+  asserted by the test suite against frozen configs and sealed in a SHA-256 provenance chain.
 authors:
   - family-names: Flores
     given-names: Carlos Ulisses
-    email: c.ulisses@gmail.com
     orcid: "https://orcid.org/0000-0002-6034-7765"
     website: "https://ulissesflores.com"
     affiliation: "Codex Hash Research Laboratory (CTO & Chief Researcher); American Global Tech University (MSc AI candidate)"

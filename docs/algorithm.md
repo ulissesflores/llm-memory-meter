@@ -5,7 +5,7 @@ Two quantities compete for the same RAM, and they behave in opposite ways.
 **Weights** are fixed. They occupy memory before a single token is processed, and their
 size is known in advance: parameter count times bytes per parameter.
 
-**The KV cache** grows. Each attention layer stores what it has already computed for
+**The KV cache** grows. A full-attention layer stores what it has already computed for
 every token, so it does not have to recompute it. This is the part the viral formula
 gets wrong, because it assumes every layer stores the same thing — which stopped being
 true around 2024.
@@ -16,12 +16,14 @@ true around 2024.
 KV_cache = batch x context x layers x hidden_size x 2 x bytes_per_element
 ```
 
-Every term is defensible, and the result is correct — for **pure Multi-Head Attention**.
+Every term is defensible, and the result is correct — for **pure Multi-Head Attention** in which
+`hidden_size` equals the number of heads times the head dimension.
 `tests/test_formula_properties.py::test_viral_formula_is_exact_for_pure_mha` asserts that
 this repository's implementation agrees with it exactly on an MHA model. The formula is
 not a mistake; it is a description of an architecture that has largely been replaced.
 
-It makes four assumptions, and modern models break them.
+It makes three assumptions about the cache, and modern models break them; a fourth, about the weights, matters
+for the total.
 
 ## Assumption 1 — every layer caches. Broken by hybrid architectures.
 
@@ -46,16 +48,17 @@ attention — the historically correct default.
 
 ## Assumption 2 — the cache is `hidden_size` wide. Broken by Grouped-Query Attention.
 
-`hidden_size` is the width of all *query* heads. The cache stores *keys and values*, and
-since GQA those are shared across query heads:
+`hidden_size` is the model's residual width, which in the older designs equals the width of all *query*
+heads. The cache stores *keys and values*, and since GQA those are shared across query heads:
 
 ```text
 cache_width = num_key_value_heads x head_dim
 ```
 
 For Qwen3.8-27B: 4 key/value heads times a head dimension of 256 gives **1024**, not the
-5120 the formula assumes. The 24 query heads are served by 4 shared key/value heads — a
-6x reduction, by design.
+5120 the formula assumes. The width ratio is 5x (5120 over 1024). The 24 query heads are served by 4 shared key/value heads, a
+6x ratio of heads; the query projection itself is 6144 wide (24 x 256), not 5120. The asymptotic factor of
+20 is 4 (64 layers over 16 full-attention ones) times 5 (the width ratio).
 
 Some hybrid models give their full-attention layers a wider head dimension than their
 sliding-window layers (`global_head_dim`). Gemma 4 does: 512 for its global layers, 256
@@ -108,8 +111,8 @@ Weights are the straightforward part:
 weight_bytes = total_parameters x bytes_per_parameter
 ```
 
-using the exact parameter count reported by the Hub's `safetensors.total`, not the
-rounded figure in the model's name. For Qwen3.8-27B the real count is 27,781,427,952 —
+using the exact parameter count (the Hub's `safetensors.total` with `--repo`, the value given to `--params`, or, offline,
+the count built in for Qwen3.8-27B; Gemma 4 gets no weight table offline), not the rounded figure in the model's name. For Qwen3.8-27B the real count is 27,781,427,952 —
 2.89% above "27B", which is 1.46 GiB of extra memory at BF16.
 
 ## Units
@@ -119,7 +122,7 @@ The program prints both, because vendors and operating systems disagree:
 - **GB** = 10^9 bytes — what hardware is sold as.
 - **GiB** = 2^30 bytes — what an operating system reports.
 
-The gap is 7.37%, which is why a 1 TB drive shows up as 931 GB. The article and this
+The gap is 7.37%, which is why a 1 TB drive shows up as 931 GiB. The article and this
 repository quote **GiB** for memory, since that is the number the machine will show you.
 
 ## Where this stops
@@ -127,4 +130,21 @@ repository quote **GiB** for memory, since that is the number the machine will s
 The program reads architecture; it does not run models. It computes the floor the
 architecture implies. A real inference engine adds activations, allocator padding, and
 framework buffers on top — reported to be roughly 2 to 3 GB, but engine-dependent and not
-derived here. Treat these figures as "no less than this", never "exactly this".
+derived here. Treat these figures as the cache payload the declared architecture implies, under the assumptions below,
+not as what an engine will allocate.
+
+## Known limits of the reader
+
+- A config without `layer_types` is read as all full attention, even if it declares a sliding window.
+- A layer type the program does not know is counted as recurrent; its state size is zero when
+  `linear_num_value_heads` is absent, and a positive head count with missing key/value dimensions raises an error.
+- A missing or zero `sliding_window` makes a sliding layer grow with the whole context. Check the layer counts it prints against the model card before trusting a total.
+- The recurrent state counted is the matrix `value heads x key dim x value dim`. A convolution state, which
+  Qwen3.8-27B's config hints at (`linear_conv_kernel_dim` 4), is not counted; as an illustration, four
+  BF16 positions would add about 3.75 MiB, and the real figure depends on the engine.
+- `attention_k_eq_v` is read as one stored tensor on every attention layer. The config does not say on
+  which layers, nor how an engine stores it.
+- `num_global_key_value_heads`, which Gemma 4 declares (2), is not read: the five global layers are charged
+  for eight key/value heads. See [`docs/findings.md`](findings.md), section 3.
+- `--batch` must be at least 1 (0 raises a division by zero), and the "linear state" line of the report shows
+  one sequence while the cache total multiplies it by the batch.

@@ -39,7 +39,6 @@
       "@id": "https://orcid.org/0000-0002-6034-7765",
       "givenName": "Carlos Ulisses",
       "familyName": "Flores",
-      "email": "c.ulisses@gmail.com",
       "affiliation": {
         "@type": "Organization",
         "name": "Codex Hash Research Laboratory"

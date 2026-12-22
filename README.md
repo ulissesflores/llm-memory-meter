@@ -1,66 +1,88 @@
 <div align="center">
 
-# llm-memory-meter
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-en-dark.svg">
+  <img alt="llm-memory-meter: on Qwen3.8-27B at 256K context the shared memory formula predicts 320 GiB of KV cache; the model's own config says 16.14 GiB, 19.8x less." src="assets/brand/banner-en-light.svg" width="100%">
+</picture>
 
-**The one-line formula everyone shares for "how much memory does this LLM need"
-overestimates a 2026 hybrid model by up to 20x. This program reads the model's own
-`config.json` and prints both numbers side by side.**
+**The one-line formula everyone shares for "how much memory does this LLM need" overestimates the KV cache of a 2026 hybrid model by up to 20x. This program reads the model's own `config.json` and prints both numbers side by side.**
+
+**English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21941274.svg)](https://doi.org/10.5281/zenodo.21941274)
 [![License: Apache 2.0](https://img.shields.io/badge/code-Apache--2.0-blue.svg)](LICENSES/Apache-2.0.txt)
 [![License: CC BY 4.0](https://img.shields.io/badge/docs-CC--BY--4.0-lightgrey.svg)](LICENSES/CC-BY-4.0.txt)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](#quick-start)
-[![Tests: 55 passing](https://img.shields.io/badge/tests-55_passing-brightgreen.svg)](tests/)
+[![Tests: 60 passing](https://img.shields.io/badge/tests-60_passing-brightgreen.svg)](tests/)
 [![Reproducible: SHA-256 chain](https://img.shields.io/badge/reproducible-SHA--256_chain-blueviolet.svg)](output/hash-chain.md)
 
 </div>
 
 > [!IMPORTANT]
-> **Finding.** On **Qwen3.8-27B** at its full 256K context, the widely shared formula
-> predicts **320 GiB** of KV cache. The model actually allocates **16.14 GiB** — a
-> **19.8x** overestimate. On **Gemma 4 26B A4B**, the model featured in the infographic
-> that prompted this work, the same formula is off by **8.2x**. The formula is not
-> wrong; it is *outdated*. It describes Multi-Head Attention, which almost no model
-> shipping in 2026 still uses throughout.
+> **Result.** On **Qwen3.8-27B** at its full 256K context, the widely shared formula predicts **320 GiB** of KV cache.
+> The model's declared architecture implies **16.14 GiB**: a **19.8x** overestimate of the cache. Added to the same
+> Q4_K_M weights (15.82 GiB), the whole footprint is overestimated **10.5x**. The formula is not wrong, it is
+> *outdated*: it describes Multi-Head Attention, which almost no model shipping in 2026 still uses throughout.
+>
+> **Open defect.** The Gemma 4 26B A4B figure in version 1.0.0 (8.2x) does not follow from that model's own config;
+> any reading of the config gives at least 15.9x. It is listed under review in [`docs/findings.md`](docs/findings.md),
+> section 3, and none of the pictures here shows it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-en-dark.svg">
+  <img alt="19.8x, overestimate of the KV cache of Qwen3.8-27B at 256K context; 16.14 GiB, the cache its architecture declares, against 320 GiB; 10.5x, overestimate of the whole footprint; 16 of 64 layers whose cache grows with the context." src="assets/brand/cards-en-light.svg" width="100%">
+</picture>
 
 This is the companion program for the article
 **[How to know if an AI model runs on your computer — and why](https://ulissesflores.com/en/artigos/memoria-llm-local)**.
-Every number published in that article is computed by the code in this repository and
-asserted by its test suite.
+The numbers the article derives from the frozen configs are computed by the code in this repository and asserted by
+its test suite; one of them (Gemma 4) is under review, as stated above.
 
 > Artigo original em português: **[Como saber se um modelo de IA roda no seu computador — e por quê](https://ulissesflores.com/artigos/memoria-llm-local)** ·
 > También en [español](https://ulissesflores.com/es/artigos/memoria-llm-local) ·
 > [italiano](https://ulissesflores.com/it/artigos/memoria-llm-local) ·
 > [עברית](https://ulissesflores.com/he/artigos/memoria-llm-local)
 
----
+![Terminal: the integrity check, then the cache table of Qwen3.8-27B from its frozen config](assets/demo/verify-light.gif#gh-light-mode-only)
+![Terminal: the integrity check, then the cache table of Qwen3.8-27B from its frozen config](assets/demo/verify-dark.gif#gh-dark-mode-only)
+
+## How to read these numbers
+
+| Number | What it is | What it is not |
+|---|---|---|
+| 320 GiB | The shared formula applied literally: `batch x context x layers x hidden_size x 2 x bytes` | A mistake of arithmetic. It is exact for pure Multi-Head Attention in which `hidden_size` = heads x head dimension |
+| 16.14 GiB | The KV cache **payload** the declared architecture implies (layer types, GQA, recurrent state), batch 1, 2 bytes per element | What an engine allocates. No model is run; an engine adds activations, padding and buffers |
+| 19.8x | Ratio of the two cache numbers at 256K | A ratio of whole memory. With Q4_K_M weights in both, the ratio is 10.5x at 256K and about 1.07x at 1K |
+| 0.14 GiB | The recurrent matrix state of the 48 linear layers, derived from configuration fields | A measurement, or a complete state: a convolution state, which the config hints at, is not counted |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/chart-en-dark.svg">
+  <img alt="Qwen3.8-27B at 256K context: KV cache 320 GiB by the shared formula against 16.14 GiB by the declared architecture; with Q4_K_M weights, 335.82 against 31.96 GiB." src="assets/brand/chart-en-light.svg" width="100%">
+</picture>
 
 ## What this contributes
 
-1. **A correct cache model for modern architectures.** It reads `layer_types` and
-   computes each layer according to what it actually stores: full attention grows
-   forever, sliding-window attention stops at the window, and linear (recurrent)
-   attention keeps a constant-size state. Grouped-Query Attention and shared `K=V` are
-   applied to the width, where the viral formula uses `hidden_size`.
-2. **Both numbers, never just one.** The point is not to publish a better figure; it is
-   to show the gap between the shared formula and the declared architecture, per model
-   and per context length, so the reader can check the claim instead of trusting it.
-3. **Published numbers are executable assertions.** Every figure in the article lives in
-   [`data/published-numbers.json`](data/published-numbers.json) and is re-derived by the
-   test suite from the frozen configs. Article and code cannot drift apart without CI
-   turning red.
+1. **A cache model for modern architectures.** It reads `layer_types` and computes each layer by what it stores: full
+   attention grows forever, sliding-window attention stops at the window, and linear (recurrent) attention keeps a
+   constant-size state. Grouped-Query Attention and shared `K=V` are applied to the key/value width, where the shared
+   formula uses `hidden_size`.
+2. **Both numbers, never just one.** The point is not a better figure; it is the gap between the shared formula and the
+   declared architecture, per model and per context length, so the reader can check the claim instead of trusting it.
+3. **Executable assertions.** The Qwen3.8-27B figures live in [`data/published-numbers.json`](data/published-numbers.json)
+   and are re-derived by the test suite from the frozen configs. The pictures above are drawn from
+   [`output/results.json`](output/results.json) and checked by [`assets/brand/test_brand_numbers.py`](assets/brand/test_brand_numbers.py).
 
 ## At a glance
 
 | | |
 |---|---|
-| **Input** | Any model's `config.json` — from the Hugging Face Hub or a local file |
-| **Output** | Weight footprint per quantization format + KV cache per context length, versus the viral formula |
+| **Input** | Any model's `config.json`, from the Hugging Face Hub or a local file |
+| **Output** | Weight footprint per quantization format, KV cache per context length, and the shared formula next to it |
 | **Dependencies** | None. Python 3.11+ standard library only (`pytest` is needed only to run the tests) |
 | **Network** | Optional. `--repo` downloads a config; everything else runs offline from `configs/` |
-| **Models handled** | Multi-Head, Grouped-Query, sliding-window, linear/recurrent, shared `K=V`, and hybrids of these |
-| **What it is not** | A runtime profiler. It never loads or executes a model — see [What is and isn't claimed](#what-is-and-isnt-claimed) |
+| **Models handled** | Multi-Head, Grouped-Query, sliding-window, linear/recurrent, shared `K=V`, and hybrids of these (see the limits in [`docs/algorithm.md`](docs/algorithm.md)) |
+| **What it is not** | A runtime profiler. It never loads or executes a model; see [What is and isn't claimed](#what-is-and-isnt-claimed) |
 
 ## Quick start
 
@@ -75,7 +97,7 @@ python3 medidor.py --repo Qwen/Qwen3.8-27B
 python3 medidor.py
 ```
 
-Expected output for the article's worked example:
+Expected output for the worked example:
 
 ```text
 ========================================================================
@@ -112,77 +134,64 @@ python3 medidor.py configs/Qwen3.8-27B.config.json --params 27781427952
 
 ## Results
 
-Qwen3.8-27B, batch 1, BF16 cache. "Total" is Q4_K_M weights (15.82 GiB) plus cache — the
-number that decides whether the model fits.
+Qwen3.8-27B, batch 1, BF16 cache. "Total" is the Q4_K_M weights (15.82 GiB) plus the cache, a floor for whether the model fits
+(engine overhead comes on top).
 
-| Context | Viral formula | Real cache | Overestimate | Total footprint |
+| Context | Shared formula | Declared cache | Cache ratio | Total footprint |
 |---:|---:|---:|---:|---:|
 | 1K | 1.25 GiB | 0.20 GiB | 6.2x | 16.0 GiB |
-| 8K | 10.00 GiB | 0.64 GiB | 15.6x | 16.4 GiB |
-| 32K | 40.00 GiB | 2.14 GiB | 18.7x | 17.9 GiB |
-| 128K | 160.00 GiB | 8.14 GiB | 19.7x | 23.9 GiB |
-| 256K | 320.00 GiB | 16.14 GiB | 19.8x | 31.9 GiB |
+| 8K | 10.00 GiB | 0.64 GiB | 15.6x | 16.5 GiB |
+| 32K | 40.00 GiB | 2.14 GiB | 18.7x | 18.0 GiB |
+| 128K | 160.00 GiB | 8.14 GiB | 19.7x | 24.0 GiB |
+| 256K | 320.00 GiB | 16.14 GiB | 19.8x | 32.0 GiB |
 
-Gemma 4 26B A4B — the model in the original infographic — with 25 of its 30 layers capped
-by a 1024-token sliding window and `K=V` shared:
+**Why the gap is so large on Qwen3.8-27B.** Three corrections compound. Only 16 of its 64 layers are full attention;
+the other 48 are recurrent and hold a fixed 0.14 GiB however long the conversation gets. The cache is 1024 elements wide
+(4 key/value heads of 256), not `hidden_size` = 5120. Four times fewer growing layers, five times narrower: the
+asymptotic factor is 20. The mechanism is in [`docs/algorithm.md`](docs/algorithm.md); the model-by-model reading, with
+the Gemma 4 defect, is in [`docs/findings.md`](docs/findings.md).
 
-| Context | Viral formula | Real cache | Overestimate |
-|---:|---:|---:|---:|
-| 1K | 0.32 GiB | 0.14 GiB | 2.4x |
-| 8K | 2.58 GiB | 0.41 GiB | 6.3x |
-| 32K | 10.31 GiB | 1.35 GiB | 7.7x |
-| 128K | 41.25 GiB | 5.10 GiB | 8.1x |
-| 256K | 82.50 GiB | 10.10 GiB | 8.2x |
-
-**Why the gap is so large on Qwen3.8-27B.** Three corrections compound. Only 16 of its 64
-layers are full attention — the other 48 are recurrent and hold a fixed 0.14 GiB no matter
-how long the conversation gets. Grouped-Query Attention shares 24 query heads over 4
-key/value heads, so the cache is 1024 elements wide, not `hidden_size` = 5120. Multiply
-those together and the shared formula's single number is off by an order of magnitude.
-
-The mechanism is documented in [`docs/algorithm.md`](docs/algorithm.md); the
-model-by-model reading is in [`docs/findings.md`](docs/findings.md).
+> [!WARNING]
+> **Gemma 4 26B A4B, version 1.0.0.** The program charges its five global layers for eight key/value heads; the config
+> declares two (`num_global_key_value_heads`). At 256K the 1.0.0 output is 10.10 GiB (8.2x). From the config, 2.60 GiB
+> (31.8x) if one tensor is stored on every layer, 5.20 GiB (15.9x) if two are. The sealed files are not changed
+> ([ADR 0003](docs/adr/0003-scope-of-the-claims-and-what-the-seal-covers.md)); a corrected version is the next step.
 
 ## What is and isn't claimed
 
-**Claimed.** These are the memory footprints the two models' architectures *declare*, as
-recorded in their official `config.json` files on the dates in
-[`NOTICE`](NOTICE). The arithmetic is reproducible by anyone, offline, from the frozen
-configs in this repository.
+**Claimed.** The KV-cache payload that the two models' architectures *declare* in their `config.json` files, as
+recorded in [`NOTICE`](NOTICE), and the weight footprints computed from a recorded parameter count, under the
+assumptions listed in [`docs/algorithm.md`](docs/algorithm.md). The arithmetic is reproducible by anyone, offline, from the frozen configs.
 
-**Not claimed.** No model was executed. These are theoretical floors, not runtime
-measurements: a real inference engine also allocates activations, allocator padding and
-framework buffers, and always costs somewhat more. The article's "2 to 3 GB of overhead"
-is a reported range, not a figure this program derives — it is the one number in the
-article that was not computed here, and it varies by engine. The recurrent-state size
-(0.14 GiB) is an order of magnitude derived from configuration fields, not an execution
-measurement; it is far too small to change any conclusion.
+**Not claimed.** No model was executed. These are theoretical floors, not runtime measurements: an engine also
+allocates activations, padding and framework buffers, and how it stores shared `K=V` or a recurrent state is not in
+the config. The article's "2 to 3 GB of overhead" is a reported range, not a figure this program derives. The Qwen
+parameter count (27,781,427,952) and the 4.89 bits per weight of Q4_K_M are inputs recorded here, not derived from the
+frozen configs. The Gemma 4 figures of 1.0.0 are under review.
 
-**Frozen.** The two files in `configs/` are unmodified copies of upstream configs,
-retrieved 2026-08-14 and byte-identical to their sources on that date. They are frozen
-deliberately: if upstream revises a config, the published numbers still correspond to
-exactly these bytes. `pytest -m network` checks whether upstream has since changed.
+**Frozen.** The two files in `configs/` are copies of the upstream configs as the author retrieved them. Their SHA-256 digests are sealed;
+the retrieval date (2026-08-14) is the author's record, since no upstream commit id was kept. `pytest -m network`
+compares them with the current upstream `main`.
 
 ## Integrity
 
-A single SHA-256 chain seals the program, its tests, the frozen configs, the declared
-numbers and the derived results:
+A single SHA-256 chain seals the program, its tests, the frozen configs, the declared numbers and the derived results
+(nine files; `make_provenance.py`, the documents and the pictures are not in it):
 
 ```bash
 python3 make_provenance.py --verify
 ```
 
-Current `chain_hash` and the per-file digests are in
-[`output/hash-chain.md`](output/hash-chain.md). Full replication — recompute, assert,
-reseal, verify — is one command:
+Run it **before** the full replication: `run_all.py` rebuilds the seal from the files it finds. The current `chain_hash`
+and the per-file digests are in [`output/hash-chain.md`](output/hash-chain.md). Full replication (recompute, assert,
+reseal, verify the new seal):
 
 ```bash
 pip install -r requirements.txt
 python3 run_all.py
 ```
 
-Reproduction contract, including what can and cannot be re-run:
-[`REPRODUCIBILITY.md`](REPRODUCIBILITY.md).
+Reproduction contract, including what can and cannot be re-run: [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md).
 
 ## Layout
 
@@ -191,19 +200,21 @@ medidor.py                   the program (zero dependencies, single file)
 run_all.py                   measure -> results.json -> tests -> provenance seal
 make_provenance.py           build/verify the SHA-256 chain
 configs/                     frozen upstream config.json files (the primary source)
-data/published-numbers.json  every number the article publishes, with tolerances
+data/published-numbers.json  the numbers the article publishes, with tolerances
 tests/                       55 offline tests + 2 optional network checks against upstream
-docs/algorithm.md            how the cache is computed, layer type by layer type
-docs/findings.md             what the two models show, and why the gap differs
+assets/brand/                the pictures of this page, drawn from output/results.json, and their 5 tests
+assets/demo/                 the terminal recordings (vhs tapes and GIFs)
+docs/algorithm.md            how the cache is computed, layer type by layer type, and its limits
+docs/findings.md             what the two models show, including the Gemma 4 defect
+docs/adr/                    architecture decision records
 output/                      results.json, hash-chain.md, provenance.json
 ```
 
 ## Why the file is called `medidor.py`
 
-*Medidor* is Portuguese for "meter" or "gauge". The article was published in Portuguese
-first and prints `python3 medidor.py` in all five of its language editions, so the
-filename is fixed by what readers already have in front of them. The program itself, its
-documentation and its output are in English.
+*Medidor* is Portuguese for "meter" or "gauge". The article was published in Portuguese first and prints
+`python3 medidor.py` in all five of its language editions, so the filename is fixed by what readers already have in
+front of them. The program itself, its documentation and its output are in English.
 
 ## Author
 
@@ -229,20 +240,17 @@ MSc AI candidate, American Global Tech University.
 }
 ```
 
-Cite the **concept DOI** above — [10.5281/zenodo.21941274](https://doi.org/10.5281/zenodo.21941274)
-— which always resolves to the latest version. Each release also receives its own
-versioned DOI; use one of those only when you need to point at a specific version.
-
-Machine-readable metadata: [`CITATION.cff`](CITATION.cff) and
-[`codemeta.json`](codemeta.json).
+Cite the **concept DOI** above, [10.5281/zenodo.21941274](https://doi.org/10.5281/zenodo.21941274), which always
+resolves to the latest version. Each release also receives its own versioned DOI; use one of those only when you need
+to point at a specific version. Machine-readable metadata: [`CITATION.cff`](CITATION.cff) and
+[`codemeta.json`](codemeta.json). How to contribute: [`CONTRIBUTING.md`](CONTRIBUTING.md); conduct:
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md); security: [`SECURITY.md`](SECURITY.md).
 
 ## License
 
-Dual-licensed. Source code under **Apache-2.0**
-([`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt)); documentation and declared data
-under **CC BY 4.0** ([`LICENSES/CC-BY-4.0.txt`](LICENSES/CC-BY-4.0.txt)). The vendored
-model configs in `configs/` remain under their upstream terms — see
-[`NOTICE`](NOTICE).
+Dual-licensed. Source code under **Apache-2.0** ([`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt)); documentation
+and declared data under **CC BY 4.0** ([`LICENSES/CC-BY-4.0.txt`](LICENSES/CC-BY-4.0.txt)). The vendored model configs
+in `configs/` remain under their upstream terms; see [`NOTICE`](NOTICE).
 
 ## References
 
