@@ -10,7 +10,7 @@ abstract: >-
   side by side, applying Grouped-Query Attention, sliding-window saturation, constant-size
   linear/recurrent state, shared K=V, and real quantization bit-widths. Measured on
   Qwen3.8-27B (19.8x overestimate of the KV cache at 256K context). The Gemma 4 26B A4B
-  figure of version 1.0.0 is under review (see docs/findings.md). The program's numbers are
+  figure of version 1.0.0 (8.2x) was wrong; it is corrected after 1.0.0 (see ERRATA.md). The program's numbers are
   asserted by the test suite against frozen configs and sealed in a SHA-256 provenance chain.
 authors:
   - family-names: Flores

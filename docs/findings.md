@@ -10,20 +10,20 @@ cache unless stated otherwise.
 | Model | Architecture | Overestimate at 256K |
 |---|---|---:|
 | Qwen3.8-27B | 48 linear + 16 full attention, GQA 6x | **19.8x** |
-| Gemma 4 26B A4B | 25 sliding (window 1024) + 5 full, shared K=V | 8.2x (**under review**, see section 3) |
+| Gemma 4 26B A4B | 25 sliding (window 1024) + 5 full, shared K=V | **31.8x** (15.9x if two tensors are stored; v1.0.0 printed 8.2x, see section 3) |
 
 The error is not constant: it *grows* with context, because the formula's overcounted
 layers scale linearly while the model's real growth is confined to a minority of layers.
 
 | Context | Qwen3.8-27B | Gemma 4 26B A4B |
 |---:|---:|---:|
-| 1K | 6.2x | 2.4x |
-| 8K | 15.6x | 6.3x |
-| 32K | 18.7x | 7.7x |
-| 128K | 19.7x | 8.1x |
-| 256K | 19.8x | 8.2x |
+| 1K | 6.2x | 3.0x |
+| 8K | 15.6x | 14.7x |
+| 32K | 18.7x | 25.1x |
+| 128K | 19.7x | 30.6x |
+| 256K | 19.8x | 31.8x |
 
-The Gemma column is the output of the program as sealed in v1.0.0, and it is under review (section 3). At 1K tokens the formula is merely wrong; at long context it is useless. This matters
+The Gemma column is the corrected output (one stored tensor on every layer); v1.0.0 printed 2.4x, 6.3x, 7.7x, 8.1x and 8.2x (section 3, [`ERRATA.md`](../ERRATA.md)). At 1K tokens the formula is merely wrong; at long context it is useless. This matters
 because long context is exactly when someone reaches for a memory estimate.
 
 ## 2. Three quarters of Qwen3.8-27B never grows
@@ -42,14 +42,17 @@ Gemma 4's mechanism is different. Its sliding-window layers *do* cache per token
 here as one stored tensor instead of two.
 
 > [!WARNING]
-> **The 8.2x for Gemma 4 26B A4B in v1.0.0 does not follow from its own config.** The config declares
-> `num_global_key_value_heads` = 2 for the five global layers; the program ignores it and charges them for
+> **The 8.2x for Gemma 4 26B A4B in v1.0.0 did not follow from its own config; it is corrected here.** The config
+> declares `num_global_key_value_heads` = 2 for the five global layers; 1.0.0 ignored it and charged them for
 > `num_key_value_heads` = 8. At 256K with a 2-byte cache, one stored tensor on every layer gives 2.60 GiB
 > against the formula's 82.5 GiB (31.8x); keeping two tensors on the global layers gives 5.10 GiB (16.2x);
-> two everywhere, 5.20 GiB (15.9x). Which reading an engine implements is not in the config. In every
+> two everywhere, 5.20 GiB (15.9x); one tensor on the global layers only (the ComfyUI implementation), two on the sliding
+> ones, 2.70 GiB (30.6x). Which reading an engine implements is not in the config. In every
 > reading the overestimate is between 15.9x and 31.8x, so the "up to 20x" of the headline is not an upper bound
-> for this model. The sealed program and `data/published-numbers.json` still carry 8.2x; changing them needs
-> a new version (see [ADR 0003](adr/0003-scope-of-the-claims-and-what-the-seal-covers.md)).
+> for this model. The program now reads the field and prints 31.8x (one tensor on every layer, as it reads
+> `attention_k_eq_v`); `data/published-numbers.json` carries the corrected values. The published 1.0.0 contains the
+> error: [`ERRATA.md`](../ERRATA.md); [ADR 0003](adr/0003-scope-of-the-claims-and-what-the-seal-covers.md) records why
+> the sealed bytes were not edited in place.
 
 The Qwen3.8-27B figures do not depend on this: they re-derive from the config by hand.
 

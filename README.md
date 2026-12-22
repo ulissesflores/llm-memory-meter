@@ -26,9 +26,10 @@
 > Q4_K_M weights (15.82 GiB), the whole footprint is overestimated **10.5x**. The formula is not wrong, it is
 > *outdated*: it describes Multi-Head Attention, which almost no model shipping in 2026 still uses throughout.
 >
-> **Open defect.** The Gemma 4 26B A4B figure in version 1.0.0 (8.2x) does not follow from that model's own config;
-> any reading of the config gives at least 15.9x. It is listed under review in [`docs/findings.md`](docs/findings.md),
-> section 3, and none of the pictures here shows it.
+> **Corrected here; the published 1.0.0 carries the error.** Version 1.0.0 printed 8.2x for Gemma 4 26B A4B because it charged
+> the model's five global layers for eight key/value heads, while its config declares two (`num_global_key_value_heads`).
+> At 256K the corrected program prints 31.8x (one stored tensor on every layer, as it reads `attention_k_eq_v`); two stored
+> tensors would give 15.9x. See [`ERRATA.md`](ERRATA.md). The pictures here do not show the Gemma figure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-en-dark.svg">
@@ -38,7 +39,7 @@
 This is the companion program for the article
 **[How to know if an AI model runs on your computer — and why](https://ulissesflores.com/en/artigos/memoria-llm-local)**.
 The numbers the article derives from the frozen configs are computed by the code in this repository and asserted by
-its test suite; one of them (Gemma 4) is under review, as stated above.
+its test suite; one of them (Gemma 4) was wrong in 1.0.0 and is corrected here, as stated above.
 
 > Artigo original em português: **[Como saber se um modelo de IA roda no seu computador — e por quê](https://ulissesflores.com/artigos/memoria-llm-local)** ·
 > También en [español](https://ulissesflores.com/es/artigos/memoria-llm-local) ·
@@ -153,10 +154,10 @@ asymptotic factor is 20. The mechanism is in [`docs/algorithm.md`](docs/algorith
 the Gemma 4 defect, is in [`docs/findings.md`](docs/findings.md).
 
 > [!WARNING]
-> **Gemma 4 26B A4B, version 1.0.0.** The program charges its five global layers for eight key/value heads; the config
-> declares two (`num_global_key_value_heads`). At 256K the 1.0.0 output is 10.10 GiB (8.2x). From the config, 2.60 GiB
-> (31.8x) if one tensor is stored on every layer, 5.20 GiB (15.9x) if two are. The sealed files are not changed
-> ([ADR 0003](docs/adr/0003-scope-of-the-claims-and-what-the-seal-covers.md)); a corrected version is the next step.
+> **Gemma 4 26B A4B.** Version 1.0.0 charged its five global layers for eight key/value heads; the config declares two
+> (`num_global_key_value_heads`). At 256K the 1.0.0 output was 10.10 GiB (8.2x); the corrected program prints 2.60 GiB
+> (31.8x), one stored tensor on every layer; 5.20 GiB (15.9x) if two are. Which reading an engine implements is not in the
+> config. The published 1.0.0 contains the error; the dated correction is [`ERRATA.md`](ERRATA.md).
 
 ## What is and isn't claimed
 
@@ -168,7 +169,7 @@ assumptions listed in [`docs/algorithm.md`](docs/algorithm.md). The arithmetic i
 allocates activations, padding and framework buffers, and how it stores shared `K=V` or a recurrent state is not in
 the config. The article's "2 to 3 GB of overhead" is a reported range, not a figure this program derives. The Qwen
 parameter count (27,781,427,952) and the 4.89 bits per weight of Q4_K_M are inputs recorded here, not derived from the
-frozen configs. The Gemma 4 figures of 1.0.0 are under review.
+frozen configs. The Gemma 4 figures of 1.0.0 were wrong; see [`ERRATA.md`](ERRATA.md).
 
 **Frozen.** The two files in `configs/` are copies of the upstream configs as the author retrieved them. Their SHA-256 digests are sealed;
 the retrieval date (2026-08-14) is the author's record, since no upstream commit id was kept. `pytest -m network`

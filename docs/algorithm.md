@@ -143,8 +143,10 @@ not as what an engine will allocate.
   Qwen3.8-27B's config hints at (`linear_conv_kernel_dim` 4), is not counted; as an illustration, four
   BF16 positions would add about 3.75 MiB, and the real figure depends on the engine.
 - `attention_k_eq_v` is read as one stored tensor on every attention layer. The config does not say on
-  which layers, nor how an engine stores it.
-- `num_global_key_value_heads`, which Gemma 4 declares (2), is not read: the five global layers are charged
-  for eight key/value heads. See [`docs/findings.md`](findings.md), section 3.
+  which layers, nor how an engine stores it; the ComfyUI implementation of Gemma 4 applies it to the global layers
+  only, which gives 30.6x instead of 31.8x at 256K.
+- `num_global_key_value_heads`, which Gemma 4 declares (2), is read for the full-attention layers (version 1.0.0
+  ignored it and charged eight heads; see [`ERRATA.md`](../ERRATA.md)). Whether an engine stores one tensor or two on
+  those layers is not in the config: see [`docs/findings.md`](findings.md), section 3.
 - `--batch` must be at least 1 (0 raises a division by zero), and the "linear state" line of the report shows
   one sequence while the cache total multiplies it by the batch.

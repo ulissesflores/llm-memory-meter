@@ -100,28 +100,28 @@
       "bytes_cache": 2,
       "cache": {
         "1024": {
-          "overestimate_x": 2.357142857142857,
-          "real_GiB": 0.13671875,
+          "overestimate_x": 3.0,
+          "real_GiB": 0.107421875,
           "viral_GiB": 0.322265625
         },
         "8192": {
-          "overestimate_x": 6.285714285714286,
-          "real_GiB": 0.41015625,
+          "overestimate_x": 14.666666666666666,
+          "real_GiB": 0.17578125,
           "viral_GiB": 2.578125
         },
         "32768": {
-          "overestimate_x": 7.6521739130434785,
-          "real_GiB": 1.34765625,
+          "overestimate_x": 25.142857142857142,
+          "real_GiB": 0.41015625,
           "viral_GiB": 10.3125
         },
         "131072": {
-          "overestimate_x": 8.091954022988507,
-          "real_GiB": 5.09765625,
+          "overestimate_x": 30.608695652173914,
+          "real_GiB": 1.34765625,
           "viral_GiB": 41.25
         },
         "262144": {
-          "overestimate_x": 8.170212765957446,
-          "real_GiB": 10.09765625,
+          "overestimate_x": 31.7593984962406,
+          "real_GiB": 2.59765625,
           "viral_GiB": 82.5
         }
       },
