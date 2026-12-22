@@ -5,7 +5,7 @@ description = "Measure the real memory footprint of a local LLM from its officia
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
-authors = [{ name = "Carlos Ulisses Flores", email = "c.ulisses@gmail.com" }]
+authors = [{ name = "Carlos Ulisses Flores" }]
 keywords = [
     "llm",
     "kv-cache",
