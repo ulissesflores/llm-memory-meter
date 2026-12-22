@@ -16,6 +16,7 @@
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](#התחלה-מהירה)
 [![Tests: 60 passing](https://img.shields.io/badge/tests-60_passing-brightgreen.svg)](tests/)
 [![Reproducible: SHA-256 chain](https://img.shields.io/badge/reproducible-SHA--256_chain-blueviolet.svg)](output/hash-chain.md)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18546/badge)](https://www.bestpractices.dev/projects/18546)
 
 </div>
 
