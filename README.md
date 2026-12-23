@@ -5,7 +5,7 @@
   <img alt="llm-memory-meter: on Qwen3.8-27B at 256K context the shared memory formula predicts 320 GiB of KV cache; the model's own config says 16.14 GiB, 19.8x less." src="assets/brand/banner-en-light.svg" width="100%">
 </picture>
 
-**The one-line formula everyone shares for "how much memory does this LLM need" overestimates the KV cache of a 2026 hybrid model by up to 20x. This program reads the model's own `config.json` and prints both numbers side by side.**
+**The one-line formula everyone shares for "how much memory does this LLM need" overestimates the KV cache of Qwen3.8-27B, a 2026 hybrid model, by 19.8x at 256K context. This program reads the model's own `config.json` and prints both numbers side by side.**
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
 
@@ -25,11 +25,6 @@
 > The model's declared architecture implies **16.14 GiB**: a **19.8x** overestimate of the cache. Added to the same
 > Q4_K_M weights (15.82 GiB), the whole footprint is overestimated **10.5x**. The formula is not wrong, it is
 > *outdated*: it describes Multi-Head Attention, which almost no model shipping in 2026 still uses throughout.
->
-> **Corrected here; the published 1.0.0 carries the error.** Version 1.0.0 printed 8.2x for Gemma 4 26B A4B because it charged
-> the model's five global layers for eight key/value heads, while its config declares two (`num_global_key_value_heads`).
-> At 256K the corrected program prints 31.8x (one stored tensor on every layer, as it reads `attention_k_eq_v`); two stored
-> tensors would give 15.9x. See [`ERRATA.md`](ERRATA.md). The pictures here do not show the Gemma figure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-en-dark.svg">
@@ -39,7 +34,7 @@
 This is the companion program for the article
 **[How to know if an AI model runs on your computer — and why](https://ulissesflores.com/en/artigos/memoria-llm-local)**.
 The numbers the article derives from the frozen configs are computed by the code in this repository and asserted by
-its test suite; one of them (Gemma 4) was wrong in 1.0.0 and is corrected here, as stated above.
+its test suite; one of them (Gemma 4) was wrong in 1.0.0 and is corrected here (see the note at the end).
 
 > Artigo original em português: **[Como saber se um modelo de IA roda no seu computador — e por quê](https://ulissesflores.com/artigos/memoria-llm-local)** ·
 > También en [español](https://ulissesflores.com/es/artigos/memoria-llm-local) ·
@@ -153,11 +148,9 @@ the other 48 are recurrent and hold a fixed 0.14 GiB however long the conversati
 asymptotic factor is 20. The mechanism is in [`docs/algorithm.md`](docs/algorithm.md); the model-by-model reading, with
 the Gemma 4 defect, is in [`docs/findings.md`](docs/findings.md).
 
-> [!WARNING]
-> **Gemma 4 26B A4B.** Version 1.0.0 charged its five global layers for eight key/value heads; the config declares two
-> (`num_global_key_value_heads`). At 256K the 1.0.0 output was 10.10 GiB (8.2x); the corrected program prints 2.60 GiB
-> (31.8x), one stored tensor on every layer; 5.20 GiB (15.9x) if two are. Which reading an engine implements is not in the
-> config. The published 1.0.0 contains the error; the dated correction is [`ERRATA.md`](ERRATA.md).
+> [!NOTE]
+> **Gemma 4 26B A4B.** At 256K the program prints 2.60 GiB (31.8x) with one stored tensor on every layer, or 5.20 GiB
+> (15.9x) if two are stored. Which reading an engine implements is not in the config.
 
 ## What is and isn't claimed
 
@@ -264,3 +257,7 @@ in `configs/` remain under their upstream terms; see [`NOTICE`](NOTICE).
 - Gu & Dao, [Mamba: Linear-Time Sequence Modeling with Selective State Spaces](https://arxiv.org/abs/2312.00752)
 - [llama.cpp — bits per weight for each quantization format](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md)
 - [vLLM documentation on quantized KV cache](https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache/)
+
+## Correction note
+
+**2026-12-22.** The published 1.0.0 printed 8.2x for Gemma 4 26B A4B at 256K. It charged the five global layers for eight key/value heads; the config declares two. The corrected program prints 31.8x (15.9x if two tensors are stored). Qwen3.8-27B is unchanged. See [`ERRATA.md`](ERRATA.md).

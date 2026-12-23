@@ -5,7 +5,7 @@
   <img alt="llm-memory-meter: no Qwen3.8-27B com contexto de 256K a fórmula de memória que todos repetem prevê 320 GiB de cache KV; o config do próprio modelo diz 16,14 GiB, 19,8x menos." src="assets/brand/banner-pt-BR-light.svg" width="100%">
 </picture>
 
-**A fórmula de uma linha que todo mundo repete para "de quanta memória este LLM precisa" superestima em até 20x o cache KV de um modelo híbrido de 2026. Este programa lê o `config.json` do próprio modelo e imprime os dois números lado a lado.**
+**A fórmula de uma linha que todo mundo repete para "de quanta memória este LLM precisa" superestima em 19,8x o cache KV do Qwen3.8-27B, um modelo híbrido de 2026, com 256K de contexto. Este programa lê o `config.json` do próprio modelo e imprime os dois números lado a lado.**
 
 [English](README.md) · **Português (Brasil)** · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
 
@@ -25,11 +25,6 @@
 > A arquitetura declarada do modelo implica **16,14 GiB**: **19,8x** de superestimativa do cache. Ao somar os mesmos
 > pesos Q4_K_M (15,82 GiB), a pegada inteira é superestimada **10,5x**. A fórmula não está errada, está *desatualizada*:
 > descreve a atenção multicabeça, que quase nenhum modelo lançado em 2026 ainda usa do começo ao fim.
->
-> **Corrigido aqui; a 1.0.0 publicada carrega o erro.** A versão 1.0.0 imprimiu 8,2x para o Gemma 4 26B A4B porque cobrava as
-> cinco camadas globais do modelo por oito cabeças de chave/valor, enquanto o config declara duas (`num_global_key_value_heads`).
-> Em 256K o programa corrigido imprime 31,8x (um tensor guardado em toda camada, como lê `attention_k_eq_v`); com dois tensores
-> guardados seriam 15,9x. Veja [`ERRATA.md`](ERRATA.md). As imagens aqui não mostram a cifra do Gemma.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-pt-BR-dark.svg">
@@ -39,7 +34,7 @@
 Este é o programa que acompanha o artigo
 **[Como saber se um modelo de IA roda no seu computador — e por quê](https://ulissesflores.com/artigos/memoria-llm-local)**.
 Os números que o artigo deriva dos configs congelados são calculados pelo código deste repositório e verificados pela suíte
-de testes; um deles (Gemma 4) estava errado na 1.0.0 e foi corrigido aqui, como dito acima.
+de testes; um deles (Gemma 4) estava errado na 1.0.0 e foi corrigido aqui (veja a nota no fim).
 
 > Também em [English](https://ulissesflores.com/en/artigos/memoria-llm-local) ·
 > [español](https://ulissesflores.com/es/artigos/memoria-llm-local) ·
@@ -154,11 +149,9 @@ largura (4 cabeças de chave/valor de 256), não `hidden_size` = 5120. Quatro ve
 mais estreito: o fator assintótico é 20. O mecanismo está em [`docs/algorithm.md`](docs/algorithm.md); a leitura modelo a
 modelo, com o defeito do Gemma 4, está em [`docs/findings.md`](docs/findings.md).
 
-> [!WARNING]
-> **Gemma 4 26B A4B.** A versão 1.0.0 cobrava as cinco camadas globais por oito cabeças de chave/valor; o config declara duas
-> (`num_global_key_value_heads`). Em 256K a saída da 1.0.0 era 10,10 GiB (8,2x); o programa corrigido imprime 2,60 GiB
-> (31,8x), um tensor guardado em toda camada; 5,20 GiB (15,9x) se forem dois. Qual leitura um motor implementa não está no
-> config. A 1.0.0 publicada contém o erro; a correção datada é [`ERRATA.md`](ERRATA.md).
+> [!NOTE]
+> **Gemma 4 26B A4B.** Em 256K o programa imprime 2,60 GiB (31,8x) com um tensor guardado em toda camada, ou 5,20 GiB
+> (15,9x) se forem guardados dois. Qual leitura um motor implementa não está no config.
 
 ## O que é e o que não é afirmado
 
@@ -266,3 +259,7 @@ seguem os termos da origem; veja [`NOTICE`](NOTICE).
 - Gu & Dao, [Mamba: Linear-Time Sequence Modeling with Selective State Spaces](https://arxiv.org/abs/2312.00752)
 - [llama.cpp — bits por peso de cada formato de quantização](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md)
 - [Documentação do vLLM sobre cache KV quantizado](https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache/)
+
+## Nota de correção
+
+**2026-12-22.** A 1.0.0 publicada imprimiu 8,2x para o Gemma 4 26B A4B em 256K. Ela cobrava as cinco camadas globais por oito cabeças de chave/valor; o config declara duas. O programa corrigido imprime 31,8x (15,9x se dois tensores são guardados). O Qwen3.8-27B não muda. Veja [`ERRATA.md`](ERRATA.md).
