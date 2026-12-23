@@ -15,7 +15,7 @@ All notable changes to this project are documented here. The format follows
 
 Archived on Zenodo. Concept DOI [10.5281/zenodo.21941274](https://doi.org/10.5281/zenodo.21941274)
 (always resolves to the latest version); this version's DOI is
-[10.5281/zenodo.21941275](https://doi.org/10.5281/zenodo.21941275).
+[10.5281/zenodo.21941290](https://doi.org/10.5281/zenodo.21941290).
 
 First public release: the companion program for the article
 [How to know if an AI model runs on your computer — and why](https://ulissesflores.com/en/artigos/memoria-llm-local),

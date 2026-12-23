@@ -96,7 +96,7 @@ Qwen3.8-27B has **27,781,427,952** parameters — 2.89% more than "27B" suggests
 ## What would change these numbers
 
 - **Upstream config revisions.** The frozen bytes are the ones measured on 2026-08-14.
-  Run `pytest -m network` to check whether either model's config has changed since.
+  Run `python3 -m pytest -m network` to check whether either model's config has changed since.
 - **Running the model.** Every figure here is a modeled payload under the assumptions of `docs/algorithm.md`, not a measurement. Actual inference
   costs more; how much more depends on the engine and is not derived in this repository.
 - **A different quantization mix.** Q4_K_M is one format among many; `--bytes-cache` changes the
