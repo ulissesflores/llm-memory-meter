@@ -386,8 +386,8 @@ SPEC = {
     "vars": _vars,
     "text": {
         "en": dict(
-            title="The shared memory formula is outdated",
-            tag="On Qwen3.8-27B at 256K context it predicts {viral} GiB of KV cache; the model's own config says {real} GiB, {x}x less.",
+            title="The simple memory formula is outdated",
+            tag="On Qwen3.8-27B at 256K context it predicts {viral} GiB of KV cache; computed from the model's own config it is {real} GiB, {x}x less.",
             chips="reads the model's own config.json  ·  no dependencies  ·  sealed SHA-256 chain",
             cards=[
                 "overestimate of the KV cache of Qwen3.8-27B at 256K context by the shared formula",
@@ -396,11 +396,11 @@ SPEC = {
                 "layers of Qwen3.8-27B whose cache grows with the context; the other {nrest} keep a constant state",
             ],
             chart_title="Qwen3.8-27B at 256K context: shared formula against declared architecture (GiB)",
-            note="Theoretical floors from the models' own config.json at batch 1 and a 2-byte cache; no model was run.",
+            note="Theoretical estimates at batch 1, BF16 attention cache and FP32 recurrent state; no model was run.",
         ),
         "pt-BR": dict(
-            title="A fórmula de memória que todos repetem está desatualizada",
-            tag="No Qwen3.8-27B com contexto de 256K ela prevê {viral} GiB de cache KV; o config do próprio modelo diz {real} GiB, {x}x menos.",
+            title="A fórmula simples de memória está desatualizada",
+            tag="No Qwen3.8-27B com contexto de 256K ela prevê {viral} GiB de cache KV; calculado a partir do config do próprio modelo, são {real} GiB, {x}x menos.",
             chips="lê o config.json do próprio modelo  ·  sem dependências  ·  cadeia SHA-256 selada",
             cards=[
                 "de superestimativa do cache KV do Qwen3.8-27B com contexto de 256K pela fórmula repetida",
@@ -409,11 +409,11 @@ SPEC = {
                 "camadas do Qwen3.8-27B cujo cache cresce com o contexto; as outras {nrest} mantêm um estado constante",
             ],
             chart_title="Qwen3.8-27B com contexto de 256K: fórmula repetida contra arquitetura declarada (GiB)",
-            note="Pisos teóricos a partir do config.json dos próprios modelos, lote 1 e cache de 2 bytes; nenhum modelo foi executado.",
+            note="Estimativas teóricas com lote 1, cache de atenção em BF16 e estado recorrente em FP32; nenhum modelo foi executado.",
         ),
         "es": dict(
-            title="La fórmula de memoria que todos repiten está desactualizada",
-            tag="En Qwen3.8-27B con contexto de 256K predice {viral} GiB de caché KV; el config del propio modelo dice {real} GiB, {x}x menos.",
+            title="La fórmula simple de memoria está desactualizada",
+            tag="En Qwen3.8-27B con contexto de 256K predice {viral} GiB de caché KV; calculado a partir del config del propio modelo, son {real} GiB, {x}x menos.",
             chips="lee el config.json del propio modelo  ·  sin dependencias  ·  cadena SHA-256 sellada",
             cards=[
                 "de sobreestimación de la caché KV de Qwen3.8-27B con contexto de 256K por la fórmula repetida",
@@ -422,11 +422,11 @@ SPEC = {
                 "capas de Qwen3.8-27B cuya caché crece con el contexto; las otras {nrest} mantienen un estado constante",
             ],
             chart_title="Qwen3.8-27B con contexto de 256K: fórmula repetida frente a arquitectura declarada (GiB)",
-            note="Pisos teóricos a partir del config.json de los propios modelos, lote 1 y caché de 2 bytes; no se ejecutó ningún modelo.",
+            note="Estimaciones teóricas con lote 1, caché de atención en BF16 y estado recurrente en FP32; no se ejecutó ningún modelo.",
         ),
         "it": dict(
-            title="La formula di memoria che tutti ripetono è superata",
-            tag="Su Qwen3.8-27B con contesto di 256K prevede {viral} GiB di cache KV; il config del modello stesso dice {real} GiB, {x}x in meno.",
+            title="La formula semplice di memoria è superata",
+            tag="Su Qwen3.8-27B con contesto di 256K prevede {viral} GiB di cache KV; calcolati dal config del modello stesso sono {real} GiB, {x}x in meno.",
             chips="legge il config.json del modello stesso  ·  nessuna dipendenza  ·  catena SHA-256 sigillata",
             cards=[
                 "di sovrastima della cache KV di Qwen3.8-27B con contesto di 256K da parte della formula ripetuta",
@@ -435,11 +435,11 @@ SPEC = {
                 "layer di Qwen3.8-27B la cui cache cresce con il contesto; gli altri {nrest} mantengono uno stato costante",
             ],
             chart_title="Qwen3.8-27B con contesto di 256K: formula ripetuta contro architettura dichiarata (GiB)",
-            note="Limiti teorici dal config.json dei modelli stessi, batch 1 e cache da 2 byte; nessun modello è stato eseguito.",
+            note="Stime teoriche con batch 1, cache di attenzione in BF16 e stato ricorrente in FP32; nessun modello è stato eseguito.",
         ),
         "he": dict(
-            title="נוסחת הזיכרון שכולם חוזרים עליה מיושנת",
-            tag="ב-Qwen3.8-27B עם הקשר של 256K היא מנבאת {viral} GiB של מטמון KV; ה-config של המודל עצמו אומר {real} GiB, פי {x} פחות.",
+            title="נוסחת הזיכרון הפשוטה מיושנת",
+            tag="ב-Qwen3.8-27B עם הקשר של 256K היא מנבאת {viral} GiB של מטמון KV; החישוב מתוך ה-config של המודל עצמו נותן {real} GiB, פי {x} פחות.",
             chips="קורא את ה-config.json של המודל עצמו  ·  ללא תלויות  ·  שרשרת SHA-256 חתומה",
             cards=[
                 "הערכת-יתר של הנוסחה הנפוצה למטמון KV של Qwen3.8-27B, בהקשר של 256K",
@@ -448,7 +448,7 @@ SPEC = {
                 "שכבות של Qwen3.8-27B שהמטמון שלהן גדל עם ההקשר; ‏{nrest} האחרות שומרות מצב קבוע",
             ],
             chart_title="הנוסחה הנפוצה מול הארכיטקטורה המוצהרת ב-Qwen3.8-27B, בהקשר של ‎256K‎ (GiB)",
-            note="רצפות תיאורטיות מה-config.json של המודלים עצמם, אצווה 1 ומטמון של 2 בתים; לא הורץ שום מודל.",
+            note="אומדנים תיאורטיים באצווה 1, מטמון קשב ב-BF16 ומצב נשנה ב-FP32; לא הורץ שום מודל.",
         ),
     },
     "cards": [

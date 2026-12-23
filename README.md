@@ -2,10 +2,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-en-dark.svg">
-  <img alt="llm-memory-meter: on Qwen3.8-27B at 256K context the shared memory formula predicts 320 GiB of KV cache; the model's own config says 16.14 GiB, 19.8x less." src="assets/brand/banner-en-light.svg" width="100%">
+  <img alt="llm-memory-meter: on Qwen3.8-27B at 256K context the simple memory formula predicts 320 GiB of KV cache; computed from the model's own config it is 16.14 GiB, 19.8x less." src="assets/brand/banner-en-light.svg" width="100%">
 </picture>
 
-**The one-line formula everyone shares for "how much memory does this LLM need" overestimates the KV cache of Qwen3.8-27B, a 2026 hybrid model, by 19.8x at 256K context. This program reads the model's own `config.json` and prints both numbers side by side.**
+**A one-line formula for "how much memory does this LLM need" overestimates the KV cache of Qwen3.8-27B, a 2026 hybrid model, by 19.8x at 256K context. This program reads the model's own `config.json` and prints both numbers side by side.**
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
 
@@ -14,7 +14,7 @@
 [![License: CC BY 4.0](https://img.shields.io/badge/docs-CC--BY--4.0-lightgrey.svg)](LICENSES/CC-BY-4.0.txt)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](#quick-start)
-[![Tests: 60 passing](https://img.shields.io/badge/tests-60_passing-brightgreen.svg)](tests/)
+[![Tests: 61 passing](https://img.shields.io/badge/tests-61_passing-brightgreen.svg)](tests/)
 [![Reproducible: SHA-256 chain](https://img.shields.io/badge/reproducible-SHA--256_chain-blueviolet.svg)](output/hash-chain.md)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18546/badge)](https://www.bestpractices.dev/projects/18546)
 
@@ -24,7 +24,7 @@
 > **Result.** On **Qwen3.8-27B** at its full 256K context, the widely shared formula predicts **320 GiB** of KV cache.
 > The model's declared architecture implies **16.14 GiB**: a **19.8x** overestimate of the cache. Added to the same
 > Q4_K_M weights (15.82 GiB), the whole footprint is overestimated **10.5x**. The formula is not wrong, it is
-> *outdated*: it describes Multi-Head Attention, which almost no model shipping in 2026 still uses throughout.
+> *outdated*: it describes Multi-Head Attention, which neither model measured here uses throughout.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-en-dark.svg">
@@ -33,8 +33,8 @@
 
 This is the companion program for the article
 **[How to know if an AI model runs on your computer — and why](https://ulissesflores.com/en/artigos/memoria-llm-local)**.
-The numbers the article derives from the frozen configs are computed by the code in this repository and asserted by
-its test suite; one of them (Gemma 4) was wrong in 1.0.0 and is corrected here (see the note at the end).
+The numbers the article derives from the frozen configs are computed by the code in this repository, and its
+test suite checks a selection of them; the Gemma 4 figures were wrong in 1.0.0 and are corrected here (see the note at the end).
 
 > Artigo original em português: **[Como saber se um modelo de IA roda no seu computador — e por quê](https://ulissesflores.com/artigos/memoria-llm-local)** ·
 > También en [español](https://ulissesflores.com/es/artigos/memoria-llm-local) ·
@@ -49,7 +49,7 @@ its test suite; one of them (Gemma 4) was wrong in 1.0.0 and is corrected here (
 | Number | What it is | What it is not |
 |---|---|---|
 | 320 GiB | The shared formula applied literally: `batch x context x layers x hidden_size x 2 x bytes` | A mistake of arithmetic. It is exact for pure Multi-Head Attention in which `hidden_size` = heads x head dimension |
-| 16.14 GiB | The KV cache **payload** the declared architecture implies (layer types, GQA, recurrent state), batch 1, 2 bytes per element | What an engine allocates. No model is run; an engine adds activations, padding and buffers |
+| 16.14 GiB | The KV cache **payload** the declared architecture implies (layer types, GQA, recurrent state), batch 1, BF16 attention cache (2 bytes per element), FP32 recurrent state (4 bytes) | What an engine allocates. No model is run; an engine adds activations, padding and buffers |
 | 19.8x | Ratio of the two cache numbers at 256K | A ratio of whole memory. With Q4_K_M weights in both, the ratio is 10.5x at 256K and about 1.07x at 1K |
 | 0.14 GiB | The recurrent matrix state of the 48 linear layers, derived from configuration fields | A measurement, or a complete state: a convolution state, which the config hints at, is not counted |
 
@@ -68,14 +68,14 @@ its test suite; one of them (Gemma 4) was wrong in 1.0.0 and is corrected here (
    declared architecture, per model and per context length, so the reader can check the claim instead of trusting it.
 3. **Executable assertions.** The Qwen3.8-27B figures live in [`data/published-numbers.json`](data/published-numbers.json)
    and are re-derived by the test suite from the frozen configs. The pictures above are drawn from
-   [`output/results.json`](output/results.json) and checked by [`assets/brand/test_brand_numbers.py`](assets/brand/test_brand_numbers.py).
+   [`output/results.json`](output/results.json); [`assets/brand/test_brand_numbers.py`](assets/brand/test_brand_numbers.py) checks the source figures and the number strings of the cards and the chart.
 
 ## At a glance
 
 | | |
 |---|---|
-| **Input** | Any model's `config.json`, from the Hugging Face Hub or a local file |
-| **Output** | Weight footprint per quantization format, KV cache per context length, and the shared formula next to it |
+| **Input** | The `config.json` of a supported model, from the Hugging Face Hub or a local file |
+| **Output** | Weight footprint per quantization format (when the parameter count is known), KV cache per context length, and the shared formula next to it |
 | **Dependencies** | None. Python 3.11+ standard library only (`pytest` is needed only to run the tests) |
 | **Network** | Optional. `--repo` downloads a config; everything else runs offline from `configs/` |
 | **Models handled** | Multi-Head, Grouped-Query, sliding-window, linear/recurrent, shared `K=V`, and hybrids of these (see the limits in [`docs/algorithm.md`](docs/algorithm.md)) |
@@ -87,7 +87,7 @@ its test suite; one of them (Gemma 4) was wrong in 1.0.0 and is corrected here (
 git clone https://github.com/ulissesflores/llm-memory-meter.git
 cd llm-memory-meter
 
-# Any model on the Hugging Face Hub
+# A supported model from the Hugging Face Hub
 python3 medidor.py --repo Qwen/Qwen3.8-27B
 
 # Or, with no network at all: the two models from the article, from frozen configs
@@ -124,14 +124,14 @@ cache at batch=1, 2 byte(s)/element:
 Useful options:
 
 ```bash
-python3 medidor.py --repo <repo> --bytes-cache 1   # 8-bit quantized cache: halves the growing part
-python3 medidor.py --repo <repo> --batch 8         # 8 concurrent sequences: multiplies the cache by 8
+python3 medidor.py --repo Qwen/Qwen3.8-27B --bytes-cache 1   # 8-bit quantized cache: halves the growing part
+python3 medidor.py --repo Qwen/Qwen3.8-27B --batch 8         # 8 concurrent sequences: multiplies the cache by 8
 python3 medidor.py configs/Qwen3.8-27B.config.json --params 27781427952
 ```
 
 ## Results
 
-Qwen3.8-27B, batch 1, BF16 cache. "Total" is the Q4_K_M weights (15.82 GiB) plus the cache, a floor for whether the model fits
+Qwen3.8-27B, batch 1, BF16 attention cache and FP32 recurrent state; totals are rounded after adding. "Total" is the Q4_K_M weights (15.82 GiB) plus the cache, a floor for whether the model fits
 (engine overhead comes on top).
 
 | Context | Shared formula | Declared cache | Cache ratio | Total footprint |
@@ -142,15 +142,15 @@ Qwen3.8-27B, batch 1, BF16 cache. "Total" is the Q4_K_M weights (15.82 GiB) plus
 | 128K | 160.00 GiB | 8.14 GiB | 19.7x | 24.0 GiB |
 | 256K | 320.00 GiB | 16.14 GiB | 19.8x | 32.0 GiB |
 
-**Why the gap is so large on Qwen3.8-27B.** Three corrections compound. Only 16 of its 64 layers are full attention;
+**Why the gap is so large on Qwen3.8-27B.** Two factors set the gap. Only 16 of its 64 layers are full attention;
 the other 48 are recurrent and hold a fixed 0.14 GiB however long the conversation gets. The cache is 1024 elements wide
 (4 key/value heads of 256), not `hidden_size` = 5120. Four times fewer growing layers, five times narrower: the
 asymptotic factor is 20. The mechanism is in [`docs/algorithm.md`](docs/algorithm.md); the model-by-model reading, with
 the Gemma 4 defect, is in [`docs/findings.md`](docs/findings.md).
 
 > [!NOTE]
-> **Gemma 4 26B A4B.** At 256K the program prints 2.60 GiB (31.8x) with one stored tensor on every layer, or 5.20 GiB
-> (15.9x) if two are stored. Which reading an engine implements is not in the config.
+> **Gemma 4 26B A4B.** At 256K the program prints 2.60 GiB (31.8x) with one stored tensor on every layer;
+> storing two would give 5.20 GiB (15.9x). Which reading an engine implements is not in the config.
 
 ## What is and isn't claimed
 
@@ -165,12 +165,12 @@ parameter count (27,781,427,952) and the 4.89 bits per weight of Q4_K_M are inpu
 frozen configs. The Gemma 4 figures of 1.0.0 were wrong; see [`ERRATA.md`](ERRATA.md).
 
 **Frozen.** The two files in `configs/` are copies of the upstream configs as the author retrieved them. Their SHA-256 digests are sealed;
-the retrieval date (2026-08-14) is the author's record, since no upstream commit id was kept. `pytest -m network`
+the retrieval date (2026-08-14) is the author's record, since no upstream commit id was kept. `python3 -m pytest -m network`
 compares them with the current upstream `main`.
 
 ## Integrity
 
-A single SHA-256 chain seals the program, its tests, the frozen configs, the declared numbers and the derived results
+A single SHA-256 chain seals the program, the tests in `tests/`, the frozen configs, the declared numbers and the derived results
 (nine files; `make_provenance.py`, the documents and the pictures are not in it):
 
 ```bash
@@ -196,7 +196,7 @@ run_all.py                   measure -> results.json -> tests -> provenance seal
 make_provenance.py           build/verify the SHA-256 chain
 configs/                     frozen upstream config.json files (the primary source)
 data/published-numbers.json  the numbers the article publishes, with tolerances
-tests/                       55 offline tests + 2 optional network checks against upstream
+tests/                       56 offline tests + 2 optional network checks against upstream
 assets/brand/                the pictures of this page, drawn from output/results.json, and their 5 tests
 assets/demo/                 the terminal recordings (vhs tapes and GIFs)
 docs/algorithm.md            how the cache is computed, layer type by layer type, and its limits
@@ -260,4 +260,4 @@ in `configs/` remain under their upstream terms; see [`NOTICE`](NOTICE).
 
 ## Correction note
 
-**2026-12-22.** The published 1.0.0 printed 8.2x for Gemma 4 26B A4B at 256K. It charged the five global layers for eight key/value heads; the config declares two. The corrected program prints 31.8x (15.9x if two tensors are stored). Qwen3.8-27B is unchanged. See [`ERRATA.md`](ERRATA.md).
+**2026-12-22.** The published 1.0.0 printed 8.2x for Gemma 4 26B A4B at 256K. It charged the five global layers for eight key/value heads; the config declares two. The corrected program prints 31.8x (two stored tensors would give 15.9x). Qwen3.8-27B is unchanged. See [`ERRATA.md`](ERRATA.md).

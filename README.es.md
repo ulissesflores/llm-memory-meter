@@ -2,10 +2,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-es-dark.svg">
-  <img alt="llm-memory-meter: en Qwen3.8-27B con contexto de 256K la fórmula de memoria que todos repiten predice 320 GiB de caché KV; el config del propio modelo dice 16,14 GiB, 19,8x menos." src="assets/brand/banner-es-light.svg" width="100%">
+  <img alt="llm-memory-meter: en Qwen3.8-27B con contexto de 256K la fórmula simple de memoria predice 320 GiB de caché KV; calculado a partir del config del propio modelo, son 16,14 GiB, 19,8x menos." src="assets/brand/banner-es-light.svg" width="100%">
 </picture>
 
-**La fórmula de una línea que todos comparten para "cuánta memoria necesita este LLM" sobreestima 19,8x la caché KV de Qwen3.8-27B, un modelo híbrido de 2026, con 256K de contexto. Este programa lee el `config.json` del propio modelo e imprime los dos números lado a lado.**
+**Una fórmula de una línea para "cuánta memoria necesita este LLM" sobreestima 19,8x la caché KV de Qwen3.8-27B, un modelo híbrido de 2026, con 256K de contexto. Este programa lee el `config.json` del propio modelo e imprime los dos números lado a lado.**
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · **Español** · [Italiano](README.it.md) · [עברית](README.he.md)
 
@@ -14,7 +14,7 @@
 [![License: CC BY 4.0](https://img.shields.io/badge/docs-CC--BY--4.0-lightgrey.svg)](LICENSES/CC-BY-4.0.txt)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](#inicio-rápido)
-[![Tests: 60 passing](https://img.shields.io/badge/tests-60_passing-brightgreen.svg)](tests/)
+[![Tests: 61 passing](https://img.shields.io/badge/tests-61_passing-brightgreen.svg)](tests/)
 [![Reproducible: SHA-256 chain](https://img.shields.io/badge/reproducible-SHA--256_chain-blueviolet.svg)](output/hash-chain.md)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18546/badge)](https://www.bestpractices.dev/projects/18546)
 
@@ -24,7 +24,7 @@
 > **Resultado.** En **Qwen3.8-27B**, con su contexto completo de 256K, la fórmula repetida predice **320 GiB** de caché
 > KV. La arquitectura declarada del modelo implica **16,14 GiB**: **19,8x** de sobreestimación de la caché. Al sumar los
 > mismos pesos Q4_K_M (15,82 GiB), la huella completa se sobreestima **10,5x**. La fórmula no es incorrecta, está
-> *desactualizada*: describe la Atención multicabeza, que casi ningún modelo lanzado en 2026 usa ya de principio a fin.
+> *desactualizada*: describe la Atención multicabeza, que ninguno de los dos modelos medidos aquí usa de principio a fin.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-es-dark.svg">
@@ -33,8 +33,8 @@
 
 Este es el programa complementario del artículo
 **[Cómo saber si un modelo de IA funciona en tu computadora — y por qué](https://ulissesflores.com/es/artigos/memoria-llm-local)**.
-Los números que el artículo deriva de los configs congelados los calcula el código de este repositorio y los verifica su
-conjunto de pruebas; uno de ellos (Gemma 4) estaba mal en la 1.0.0 y se corrige aquí (véase la nota al final).
+Los números que el artículo deriva de los configs congelados los calcula el código de este repositorio, y su conjunto de
+pruebas comprueba una selección; los de Gemma 4 estaban mal en la 1.0.0 y se corrigen aquí (véase la nota al final).
 
 > Artículo original en portugués: [Como saber se um modelo de IA roda no seu computador — e por quê](https://ulissesflores.com/artigos/memoria-llm-local) ·
 > también en [English](https://ulissesflores.com/en/artigos/memoria-llm-local) ·
@@ -49,7 +49,7 @@ conjunto de pruebas; uno de ellos (Gemma 4) estaba mal en la 1.0.0 y se corrige 
 | Número | Qué es | Qué no es |
 |---|---|---|
 | 320 GiB | La fórmula repetida aplicada al pie de la letra: `batch x context x layers x hidden_size x 2 x bytes` | Un error de aritmética. Es exacta para la atención multicabeza pura en que `hidden_size` = cabezas x dimensión de la cabeza |
-| 16,14 GiB | La **carga útil** de caché KV que implica la arquitectura declarada (tipos de capa, GQA, estado recurrente), lote 1, 2 bytes por elemento | Lo que un motor reserva. No se ejecuta ningún modelo; el motor añade activaciones, relleno y búferes |
+| 16,14 GiB | La **carga útil** de caché KV que implica la arquitectura declarada (tipos de capa, GQA, estado recurrente), lote 1, caché de atención en BF16 (2 bytes por elemento), estado recurrente en FP32 (4 bytes) | Lo que un motor reserva. No se ejecuta ningún modelo; el motor añade activaciones, relleno y búferes |
 | 19,8x | Razón de los dos números de caché en 256K | Razón de la memoria completa. Con pesos Q4_K_M en ambos lados, la razón es 10,5x en 256K y cerca de 1,07x en 1K |
 | 0,14 GiB | El estado matricial recurrente de las 48 capas lineales, derivado de campos de configuración | Una medición o un estado completo: un estado de convolución, que el config sugiere, no se cuenta |
 
@@ -69,14 +69,14 @@ conjunto de pruebas; uno de ellos (Gemma 4) estaba mal en la 1.0.0 y se corrige 
    lugar de confiar.
 3. **Aserciones ejecutables.** Las cifras de Qwen3.8-27B están en [`data/published-numbers.json`](data/published-numbers.json)
    y la suite de pruebas las vuelve a calcular a partir de los configs congelados. Las imágenes de arriba se dibujan desde
-   [`output/results.json`](output/results.json) y las comprueba [`assets/brand/test_brand_numbers.py`](assets/brand/test_brand_numbers.py).
+   [`output/results.json`](output/results.json); [`assets/brand/test_brand_numbers.py`](assets/brand/test_brand_numbers.py) comprueba los números de origen y los textos numéricos de las tarjetas y del gráfico.
 
 ## De un vistazo
 
 | | |
 |---|---|
-| **Entrada** | El `config.json` de cualquier modelo, del Hugging Face Hub o de un archivo local |
-| **Salida** | Huella de los pesos por formato de cuantización, caché KV por tamaño de contexto, y la fórmula repetida al lado |
+| **Entrada** | El `config.json` de un modelo compatible, del Hugging Face Hub o de un archivo local |
+| **Salida** | Huella de los pesos por formato de cuantización (cuando se conoce el número de parámetros), caché KV por tamaño de contexto y la fórmula repetida al lado |
 | **Dependencias** | Ninguna. Solo la biblioteca estándar de Python 3.11+ (`pytest` solo para ejecutar las pruebas) |
 | **Red** | Opcional. `--repo` descarga un config; todo lo demás funciona sin conexión desde `configs/` |
 | **Modelos tratados** | multicabeza, Grouped-Query, ventana deslizante, lineal/recurrente, `K=V` compartido e híbridos (límites en [`docs/algorithm.md`](docs/algorithm.md)) |
@@ -88,7 +88,7 @@ conjunto de pruebas; uno de ellos (Gemma 4) estaba mal en la 1.0.0 y se corrige 
 git clone https://github.com/ulissesflores/llm-memory-meter.git
 cd llm-memory-meter
 
-# Cualquier modelo del Hugging Face Hub
+# Un modelo compatible, del Hugging Face Hub
 python3 medidor.py --repo Qwen/Qwen3.8-27B
 
 # O, sin red alguna: los dos modelos del artículo, desde los configs congelados
@@ -126,14 +126,14 @@ El programa y su salida están en inglés (véase [Por qué el archivo se llama 
 Opciones útiles:
 
 ```bash
-python3 medidor.py --repo <repo> --bytes-cache 1   # caché cuantizada a 8 bits: reduce a la mitad la parte que crece
-python3 medidor.py --repo <repo> --batch 8         # 8 secuencias simultáneas: multiplica la caché por 8
+python3 medidor.py --repo Qwen/Qwen3.8-27B --bytes-cache 1   # caché cuantizada a 8 bits: reduce a la mitad la parte que crece
+python3 medidor.py --repo Qwen/Qwen3.8-27B --batch 8         # 8 secuencias simultáneas: multiplica la caché por 8
 python3 medidor.py configs/Qwen3.8-27B.config.json --params 27781427952
 ```
 
 ## Resultados
 
-Qwen3.8-27B, lote 1, caché en BF16. "Total" son los pesos Q4_K_M (15,82 GiB) más la caché, un piso para saber si el
+Qwen3.8-27B, lote 1, caché de atención en BF16 y estado recurrente en FP32; los totales se redondean después de sumar. "Total" son los pesos Q4_K_M (15,82 GiB) más la caché, un piso para saber si el
 modelo cabe (la sobrecarga del motor va aparte).
 
 | Contexto | Fórmula repetida | Caché declarada | Razón de la caché | Huella total |
@@ -144,15 +144,15 @@ modelo cabe (la sobrecarga del motor va aparte).
 | 128K | 160,00 GiB | 8,14 GiB | 19,7x | 24,0 GiB |
 | 256K | 320,00 GiB | 16,14 GiB | 19,8x | 32,0 GiB |
 
-**Por qué la distancia es tan grande en Qwen3.8-27B.** Se combinan tres correcciones. Solo 16 de sus 64 capas son de
+**Por qué la distancia es tan grande en Qwen3.8-27B.** Dos factores fijan la distancia. Solo 16 de sus 64 capas son de
 atención completa; las otras 48 son recurrentes y guardan unos 0,14 GiB fijos, por larga que sea la conversación. La caché
 tiene 1024 elementos de ancho (4 cabezas de clave/valor de 256), no `hidden_size` = 5120. Cuatro veces menos capas que
 crecen, cinco veces más estrecha: el factor asintótico es 20. El mecanismo está en [`docs/algorithm.md`](docs/algorithm.md);
 la lectura modelo por modelo, con el defecto de Gemma 4, en [`docs/findings.md`](docs/findings.md).
 
 > [!NOTE]
-> **Gemma 4 26B A4B.** En 256K el programa imprime 2,60 GiB (31,8x) con un tensor guardado en cada capa, o 5,20 GiB
-> (15,9x) si se guardan dos. Qué lectura implementa un motor no está en el config.
+> **Gemma 4 26B A4B.** En 256K el programa imprime 2,60 GiB (31,8x) con un tensor guardado en cada capa;
+> guardar dos daría 5,20 GiB (15,9x). Qué lectura implementa un motor no está en el config.
 
 ## Qué se afirma y qué no
 
@@ -169,11 +169,11 @@ congelados. Las cifras de Gemma 4 de la 1.0.0 estaban mal; véase [`ERRATA.md`](
 
 **Congelado.** Los dos archivos de `configs/` son copias de los configs de origen tal como el autor los obtuvo. Sus resúmenes SHA-256
 están sellados; la fecha de obtención (2026-08-14) es el registro del autor, porque no se guardó ningún identificador de
-commit del origen. `pytest -m network` los compara con el `main` actual del origen.
+commit del origen. `python3 -m pytest -m network` los compara con el `main` actual del origen.
 
 ## Integridad
 
-Una sola cadena SHA-256 sella el programa, las pruebas, los configs congelados, los números declarados y los resultados
+Una sola cadena SHA-256 sella el programa, las pruebas de `tests/`, los configs congelados, los números declarados y los resultados
 derivados (nueve archivos; `make_provenance.py`, los documentos y las imágenes no están en ella):
 
 ```bash
@@ -199,7 +199,7 @@ run_all.py                   medir -> results.json -> pruebas -> sello de proced
 make_provenance.py           construir/verificar la cadena SHA-256
 configs/                     config.json originales congelados (la fuente primaria)
 data/published-numbers.json  los números que publica el artículo, con tolerancias
-tests/                       55 pruebas sin conexión + 2 comprobaciones opcionales de red contra el origen
+tests/                       56 pruebas sin conexión + 2 comprobaciones opcionales de red contra el origen
 assets/brand/                las imágenes de esta página, dibujadas desde output/results.json, y sus 5 pruebas
 assets/demo/                 las grabaciones de terminal (guiones vhs y GIF)
 docs/algorithm.md            cómo se calcula la caché, tipo de capa por tipo de capa, y sus límites
@@ -263,4 +263,4 @@ datos declarados bajo **CC BY 4.0** ([`LICENSES/CC-BY-4.0.txt`](LICENSES/CC-BY-4
 
 ## Nota de corrección
 
-**2026-12-22.** La 1.0.0 publicada imprimió 8,2x para Gemma 4 26B A4B en 256K. Cobraba las cinco capas globales por ocho cabezas de clave/valor; el config declara dos. El programa corregido imprime 31,8x (15,9x si se guardan dos tensores). Qwen3.8-27B no cambia. Véase [`ERRATA.md`](ERRATA.md).
+**2026-12-22.** La 1.0.0 publicada imprimió 8,2x para Gemma 4 26B A4B en 256K. Usaba ocho cabezas de clave/valor en las cinco capas globales; el config declara dos. El programa corregido imprime 31,8x (guardar dos tensores daría 15,9x). Qwen3.8-27B no cambia. Véase [`ERRATA.md`](ERRATA.md).
