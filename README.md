@@ -2,10 +2,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-en-dark.svg">
-  <img alt="llm-memory-meter: on Qwen3.8-27B at 256K context the simple memory formula predicts 320 GiB of KV cache; the model's own config says 16.14 GiB, 19.8x less." src="assets/brand/banner-en-light.svg" width="100%">
+  <img alt="llm-memory-meter: on Qwen3.8-27B at 256K context the simple memory formula predicts 320 GiB of KV cache; computed from the model's own config it is 16.14 GiB, 19.8x less." src="assets/brand/banner-en-light.svg" width="100%">
 </picture>
 
-**A common one-line formula for "how much memory does this LLM need" overestimates the KV cache of Qwen3.8-27B, a 2026 hybrid model, by 19.8x at 256K context. This program reads the model's own `config.json` and prints both numbers side by side.**
+**A one-line formula for "how much memory does this LLM need" overestimates the KV cache of Qwen3.8-27B, a 2026 hybrid model, by 19.8x at 256K context. This program reads the model's own `config.json` and prints both numbers side by side.**
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
 
@@ -34,7 +34,7 @@
 This is the companion program for the article
 **[How to know if an AI model runs on your computer — and why](https://ulissesflores.com/en/artigos/memoria-llm-local)**.
 The numbers the article derives from the frozen configs are computed by the code in this repository, and its
-test suite checks a selection of them; one of them (Gemma 4) was wrong in 1.0.0 and is corrected here (see the note at the end).
+test suite checks a selection of them; the Gemma 4 figures were wrong in 1.0.0 and are corrected here (see the note at the end).
 
 > Artigo original em português: **[Como saber se um modelo de IA roda no seu computador — e por quê](https://ulissesflores.com/artigos/memoria-llm-local)** ·
 > También en [español](https://ulissesflores.com/es/artigos/memoria-llm-local) ·

@@ -2,10 +2,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-it-dark.svg">
-  <img alt="llm-memory-meter: su Qwen3.8-27B con contesto di 256K la formula semplice di memoria prevede 320 GiB di cache KV; il config del modello stesso dice 16,14 GiB, 19,8x in meno." src="assets/brand/banner-it-light.svg" width="100%">
+  <img alt="llm-memory-meter: su Qwen3.8-27B con contesto di 256K la formula semplice di memoria prevede 320 GiB di cache KV; calcolati dal config del modello stesso sono 16,14 GiB, 19,8x in meno." src="assets/brand/banner-it-light.svg" width="100%">
 </picture>
 
-**Una formula comune, di una riga, per "di quanta memoria ha bisogno questo LLM" sovrastima di 19,8x la cache KV di Qwen3.8-27B, un modello ibrido del 2026, con 256K di contesto. Questo programma legge il `config.json` del modello stesso e stampa i due numeri affiancati.**
+**Una formula di una riga per "di quanta memoria ha bisogno questo LLM" sovrastima di 19,8x la cache KV di Qwen3.8-27B, un modello ibrido del 2026, con 256K di contesto. Questo programma legge il `config.json` del modello stesso e stampa i due numeri affiancati.**
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · **Italiano** · [עברית](README.he.md)
 
@@ -34,7 +34,7 @@
 Questo è il programma complementare dell'articolo
 **[Come capire se un modello di IA gira sul tuo computer — e perché](https://ulissesflores.com/it/artigos/memoria-llm-local)**.
 I numeri che l'articolo ricava dai config congelati sono calcolati dal codice di questo repository, e la sua suite di
-test ne verifica una selezione; uno di essi (Gemma 4) era sbagliato nella 1.0.0 ed è corretto qui (vedi la nota in fondo).
+test ne verifica una selezione; quelli di Gemma 4 erano sbagliati nella 1.0.0 e sono corretti qui (vedi la nota in fondo).
 
 > Articolo originale in portoghese: [Como saber se um modelo de IA roda no seu computador — e por quê](https://ulissesflores.com/artigos/memoria-llm-local) ·
 > anche in [English](https://ulissesflores.com/en/artigos/memoria-llm-local) ·

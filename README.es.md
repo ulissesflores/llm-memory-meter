@@ -2,10 +2,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-es-dark.svg">
-  <img alt="llm-memory-meter: en Qwen3.8-27B con contexto de 256K la fórmula simple de memoria predice 320 GiB de caché KV; el config del propio modelo dice 16,14 GiB, 19,8x menos." src="assets/brand/banner-es-light.svg" width="100%">
+  <img alt="llm-memory-meter: en Qwen3.8-27B con contexto de 256K la fórmula simple de memoria predice 320 GiB de caché KV; calculado a partir del config del propio modelo, son 16,14 GiB, 19,8x menos." src="assets/brand/banner-es-light.svg" width="100%">
 </picture>
 
-**Una fórmula común, de una línea, para "cuánta memoria necesita este LLM" sobreestima 19,8x la caché KV de Qwen3.8-27B, un modelo híbrido de 2026, con 256K de contexto. Este programa lee el `config.json` del propio modelo e imprime los dos números lado a lado.**
+**Una fórmula de una línea para "cuánta memoria necesita este LLM" sobreestima 19,8x la caché KV de Qwen3.8-27B, un modelo híbrido de 2026, con 256K de contexto. Este programa lee el `config.json` del propio modelo e imprime los dos números lado a lado.**
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · **Español** · [Italiano](README.it.md) · [עברית](README.he.md)
 
@@ -34,7 +34,7 @@
 Este es el programa complementario del artículo
 **[Cómo saber si un modelo de IA funciona en tu computadora — y por qué](https://ulissesflores.com/es/artigos/memoria-llm-local)**.
 Los números que el artículo deriva de los configs congelados los calcula el código de este repositorio, y su conjunto de
-pruebas comprueba una selección; uno de ellos (Gemma 4) estaba mal en la 1.0.0 y se corrige aquí (véase la nota al final).
+pruebas comprueba una selección; los de Gemma 4 estaban mal en la 1.0.0 y se corrigen aquí (véase la nota al final).
 
 > Artículo original en portugués: [Como saber se um modelo de IA roda no seu computador — e por quê](https://ulissesflores.com/artigos/memoria-llm-local) ·
 > también en [English](https://ulissesflores.com/en/artigos/memoria-llm-local) ·
@@ -75,8 +75,8 @@ pruebas comprueba una selección; uno de ellos (Gemma 4) estaba mal en la 1.0.0 
 
 | | |
 |---|---|
-| **Entrada** | El `config.json` de un modelo tratado, del Hugging Face Hub o de un archivo local |
-| **Salida** | Huella de los pesos por formato de cuantización (cuando se conoce el número de parámetros), caché KV por tamaño de contexto, y la fórmula repetida al lado |
+| **Entrada** | El `config.json` de un modelo compatible, del Hugging Face Hub o de un archivo local |
+| **Salida** | Huella de los pesos por formato de cuantización (cuando se conoce el número de parámetros), caché KV por tamaño de contexto y la fórmula repetida al lado |
 | **Dependencias** | Ninguna. Solo la biblioteca estándar de Python 3.11+ (`pytest` solo para ejecutar las pruebas) |
 | **Red** | Opcional. `--repo` descarga un config; todo lo demás funciona sin conexión desde `configs/` |
 | **Modelos tratados** | multicabeza, Grouped-Query, ventana deslizante, lineal/recurrente, `K=V` compartido e híbridos (límites en [`docs/algorithm.md`](docs/algorithm.md)) |
@@ -88,7 +88,7 @@ pruebas comprueba una selección; uno de ellos (Gemma 4) estaba mal en la 1.0.0 
 git clone https://github.com/ulissesflores/llm-memory-meter.git
 cd llm-memory-meter
 
-# Un modelo tratado, del Hugging Face Hub
+# Un modelo compatible, del Hugging Face Hub
 python3 medidor.py --repo Qwen/Qwen3.8-27B
 
 # O, sin red alguna: los dos modelos del artículo, desde los configs congelados

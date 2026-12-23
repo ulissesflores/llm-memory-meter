@@ -46,7 +46,7 @@ This runs four stages and exits 0 only if all of them succeed. Run `python3 make
 tests would seal itself:
 
 1. Recompute every measurement from the frozen configs into `output/results.json`.
-2. Run the test suite — 56 offline tests, which check selected published numbers of `data/published-numbers.json`. Two further network tests are deselected by default
+2. Run the test suite — 61 offline tests (56 in `tests/`, 5 in `assets/brand/`), which check selected published numbers of `data/published-numbers.json`. Two further network tests are deselected by default
    (see below).
 3. Rebuild the SHA-256 provenance chain over code, tests, configs, declared numbers and
    results.
